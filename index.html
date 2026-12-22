@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101a2b">
+  <title>QuranQuote AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="QuranQuote AI home">
+      <span class="brand-icon">Q</span>
+      <span><strong>QuranQuote AI</strong><small>Capture ideas. Keep wisdom.</small></span>
+    </a>
+    <div class="top-status"><span class="status-dot" id="statusDot"></span><span id="statusText">Ready</span></div>
+  </header>
+
+  <main class="workspace">
+    <section class="hero">
+      <div><p class="eyebrow">LECTURE WORKSPACE</p><h1>Turn every meaningful word<br class="desktop-only"> into a quote worth keeping.</h1>
+      <p class="hero-copy">Record a lecture, follow the live transcript, and save important moments without stopping the session.</p></div>
+      <div class="hero-mark" aria-hidden="true">Q<span>Q</span></div>
+    </section>
+
+    <section class="session-card panel">
+      <div class="section-heading"><div><p class="eyebrow">SESSION SETUP</p><h2>Recording session</h2></div><span class="session-state" id="sessionState">Not started</span></div>
+      <div class="setup-grid">
+        <label class="field">Speaker name <span class="required">*</span>
+          <input id="speakerName" maxlength="80" placeholder="e.g. Ustaz Ahmad" autocomplete="off">
+        </label>
+        <label class="field">Recognition language
+          <select id="language">
+            <option value="en-US" selected>English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="ms-MY">Malay</option>
+            <option value="ar-SA">Arabic</option>
+          </select>
+        </label>
+      </div>
+      <div class="record-row">
+        <div class="timer-block"><span class="eyebrow">ELAPSED TIME</span><strong id="timer">00:00:00</strong></div>
+        <div class="record-controls">
+          <button class="btn btn-primary" id="startBtn">● Start recording</button>
+          <button class="btn btn-subtle" id="pauseBtn" disabled>Pause</button>
+          <button class="btn btn-subtle" id="resumeBtn" disabled>Resume</button>
+          <button class="btn btn-danger" id="stopBtn" disabled>Stop</button>
+        </div>
+      </div>
+      <div class="audio-wrap hidden" id="audioWrap"><div class="audio-title">Recorded audio</div><audio id="audioPlayer" controls></audio><a id="downloadAudio" class="text-link" download="lecture-audio.webm">Download audio</a></div>
+      <p class="notice hidden" id="message" role="status"></p>
+    </section>
+
+    <section class="main-grid">
+      <section class="panel transcript-panel">
+        <div class="section-heading"><div><p class="eyebrow">LIVE NOTES</p><h2>Transcript</h2></div><span class="live-chip" id="liveChip">STANDBY</span></div>
+        <div class="transcript-meta"><span>Speaker: <strong id="metaSpeaker">—</strong></span><span id="transcriptHint">Editable transcript</span></div>
+        <textarea id="transcript" spellcheck="true" placeholder="Your finalized speech will appear here. You can also paste or edit text manually."></textarea>
+        <div class="interim-box"><span class="eyebrow">LIVE SPEECH</span><p id="interim">Waiting for speech…</p></div>
+        <div class="transcript-actions">
+          <button class="btn btn-primary" id="captureBtn">＋ Capture selected text</button>
+          <div class="button-group"><button class="btn btn-outline" id="copyTranscriptBtn">Copy</button><button class="btn btn-outline" id="downloadTranscriptBtn">Export TXT</button><button class="btn btn-outline" id="clearTranscriptBtn">Clear</button></div>
+        </div>
+      </section>
+
+      <aside class="panel quotes-panel">
+        <div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Saved quotes <span class="count" id="quoteCount">0</span></h2></div></div>
+        <div class="quote-toolbar"><label class="select-all"><input type="checkbox" id="selectAllQuotes"> Select all</label><button class="text-link" id="shareSelectedBtn" disabled>Share selected</button></div>
+        <div id="quoteList" class="quote-list"><div class="empty-state"><span>✦</span><strong>No quotes yet</strong><p>Select a meaningful passage in the transcript and capture it here.</p></div></div>
+        <p class="storage-note">Quotes are saved on this device in this browser. They are not synced between devices.</p>
+      </aside>
+    </section>
+
+    <section class="panel quran-panel">
+      <div class="section-heading"><div><p class="eyebrow">REFERENCE CHECK</p><h2>Quran references</h2></div><span class="coming-soon">VERIFICATION LATER</span></div>
+      <p>Quran references are optional. This version does not automatically generate or attach verses. Only add a reference after checking it against a trusted Quran source.</p>
+    </section>
+
+    <footer class="footer">QuranQuote AI · V2 MVP · Speech recognition may be processed by your browser’s recognition provider. Review transcripts before sharing.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
