@@ -6,18 +6,20 @@
     resume:$('resumeBtn'), stop:$('stopBtn'), timer:$('timer'), status:$('statusText'),
     dot:$('statusDot'), state:$('sessionState'), metaSpeaker:$('metaSpeaker'),
     transcript:$('transcript'), interim:$('interim'), liveChip:$('liveChip'),
-    capture:$('captureBtn'), quoteList:$('quoteList'), quoteCount:$('quoteCount'),
+    capture:$('captureBtn'), scanQuotes:$('scanQuotesBtn'), quoteList:$('quoteList'), quoteCount:$('quoteCount'),
     selectAll:$('selectAllQuotes'), shareSelected:$('shareSelectedBtn'),
     copyTranscript:$('copyTranscriptBtn'), downloadTranscript:$('downloadTranscriptBtn'),
     clearTranscript:$('clearTranscriptBtn'), audioWrap:$('audioWrap'),
     audioPlayer:$('audioPlayer'), downloadAudio:$('downloadAudio'), message:$('message')
   };
-  const STORAGE_KEY = 'quranquote_ai_v2';
+  const STORAGE_KEY = 'quranquote_ai_v3';
+  const suggestionList = $('suggestionList');
+  const suggestionCount = $('suggestionCount');
   const State = {IDLE:'idle', RECORDING:'recording', PAUSED:'paused', STOPPED:'stopped'};
   const app = {
     state:State.IDLE, speaker:'', stream:null, recorder:null, chunks:[], audioUrl:null,
     recognition:null, recognitionWanted:false, restartTimer:null, restartCount:0,
-    timer:null, startedAt:0, elapsed:0, quotes:[], selected:new Set(), lastFinal:''
+    timer:null, startedAt:0, elapsed:0, quotes:[], suggestions:[], selected:new Set(), lastFinal:'', seenCandidates:new Set()
   };
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -35,7 +37,7 @@
   function saveLocal() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        quotes:app.quotes, transcript:el.transcript.value, speaker:el.speaker.value
+        quotes:app.quotes, suggestions:app.suggestions, transcript:el.transcript.value, speaker:el.speaker.value
       }));
     } catch(e) { notify('Could not save locally. Device storage may be full or unavailable.'); }
   }
@@ -45,6 +47,7 @@
       if(!raw) return;
       const data=JSON.parse(raw);
       if(Array.isArray(data.quotes)) app.quotes=data.quotes.filter(q=>q && typeof q.text==='string');
+      if(Array.isArray(data.suggestions)) app.suggestions=data.suggestions.filter(q=>q && typeof q.text==='string');
       if(typeof data.transcript==='string') el.transcript.value=data.transcript;
       if(typeof data.speaker==='string') el.speaker.value=data.speaker;
     } catch(e) { notify('Saved data could not be read.'); }
@@ -80,6 +83,86 @@
     app.lastFinal=clean;
     el.transcript.scrollTop=el.transcript.scrollHeight;
     saveLocal();
+  }
+  // V3 beta: transparent, deterministic heuristics; not an AI model.
+  function detectQuoteCandidates(finalText) {
+    const chunks = finalText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+    chunks.forEach(raw => {
+      const text = raw.trim();
+      const words = text.split(/\s+/).filter(Boolean);
+      if (words.length < 7 || words.length > 42) return;
+      const lower = text.toLowerCase();
+      const patterns = [
+        /\b(we must|we should|you must|you should|never|always|remember|the most important|the key is|the truth is)\b/,
+        /\b(learn|knowledge|faith|patience|mercy|character|discipline|success|failure|life|heart|purpose)\b/,
+        /\b(not .* but|because|therefore|that is why|in other words)\b/
+      ];
+      const matched = patterns.filter(p => p.test(lower)).length;
+      if (matched === 0) return;
+      const key = normalise(text);
+      if (!key || app.seenCandidates.has(key) ||
+          app.quotes.some(q => normalise(q.text) === key) ||
+          app.suggestions.some(q => normalise(q.text) === key)) return;
+      app.seenCandidates.add(key);
+      app.suggestions.unshift({
+        id: (crypto.randomUUID?.() || String(Date.now()+Math.random())),
+        text, speaker: app.speaker || el.speaker.value.trim(),
+        timestamp: duration(elapsed()),
+        reason: matched > 1 ? 'Several reflective or emphasis cues detected.' : 'A possible emphasis or reflective statement detected.'
+      });
+      renderSuggestions();
+      saveLocal();
+    });
+  }
+  function renderSuggestions() {
+    if (!suggestionList) return;
+    suggestionList.replaceChildren();
+    suggestionCount.textContent = app.suggestions.length;
+    if (!app.suggestions.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.innerHTML = '<span>✧</span><strong>No suggestions yet</strong><p>As complete sentences arrive, possible quotes will appear here for your review.</p>';
+      suggestionList.appendChild(empty);
+      return;
+    }
+    app.suggestions.forEach(s => {
+      const card = document.createElement('article'); card.className = 'suggestion-card';
+      const tag = document.createElement('div'); tag.className = 'suggestion-label'; tag.textContent = 'REVIEW BEFORE SAVING';
+      const quote = document.createElement('blockquote'); quote.textContent = '“' + s.text + '”';
+      const meta = document.createElement('div'); meta.className = 'suggestion-meta';
+      meta.textContent = (s.speaker || 'Unknown speaker') + ' · ' + (s.timestamp || '');
+      const reason = document.createElement('p'); reason.className = 'suggestion-reason'; reason.textContent = s.reason;
+      const actions = document.createElement('div'); actions.className = 'suggestion-actions';
+      const make = (label, cls, fn) => { const b=document.createElement('button'); b.className='text-link '+cls; b.textContent=label; b.addEventListener('click',fn); return b; };
+      actions.append(
+        make('Approve', 'approve', () => approveSuggestion(s.id)),
+        make('Edit', '', () => editSuggestion(s.id)),
+        make('Discard', 'discard', () => discardSuggestion(s.id))
+      );
+      card.append(tag, quote, meta, reason, actions);
+      suggestionList.appendChild(card);
+    });
+  }
+  function approveSuggestion(id) {
+    const s = app.suggestions.find(x => x.id === id); if (!s) return;
+    if (app.quotes.some(q => normalise(q.text) === normalise(s.text) && q.speaker === s.speaker)) {
+      discardSuggestion(id); notify('This quote is already saved.'); return;
+    }
+    app.quotes.unshift({id:s.id, text:s.text, speaker:s.speaker, time:new Date().toLocaleTimeString(), timestamp:s.timestamp});
+    app.suggestions = app.suggestions.filter(x => x.id !== id);
+    app.selected.add(s.id); saveLocal(); renderSuggestions(); renderQuotes();
+    notify('Approved and moved to Saved Quotes.');
+  }
+  function editSuggestion(id) {
+    const s = app.suggestions.find(x => x.id === id); if (!s) return;
+    const updated = window.prompt('Review or edit the suggested quote:', s.text);
+    if (updated === null) return;
+    if (!updated.trim()) { notify('Suggestion cannot be empty.'); return; }
+    s.text = updated.trim(); saveLocal(); renderSuggestions();
+  }
+  function discardSuggestion(id) {
+    app.suggestions = app.suggestions.filter(x => x.id !== id);
+    saveLocal(); renderSuggestions();
   }
   function createRecognition() {
     const rec=new SpeechRecognition();
@@ -250,6 +333,13 @@
   el.resume.addEventListener('click',resumeRecording);
   el.stop.addEventListener('click',stopRecording);
   el.capture.addEventListener('click',captureQuote);
+  if (el.scanQuotes) el.scanQuotes.addEventListener('click', () => {
+    const parts = el.transcript.value.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+    const before = app.suggestions.length;
+    parts.forEach(part => detectQuoteCandidates(part));
+    renderSuggestions();
+    notify(app.suggestions.length > before ? 'Potential quote ideas found. Review before approving.' : 'No new quote ideas matched the beta rules.');
+  });
   el.selectAll.addEventListener('change',()=>{app.selected=el.selectAll.checked?new Set(app.quotes.map(q=>q.id)):new Set();renderQuotes();});
   el.shareSelected.addEventListener('click',()=>shareQuotes(app.quotes.filter(q=>app.selected.has(q.id))));
   el.copyTranscript.addEventListener('click',()=>copyText(transcriptExport()));
@@ -259,5 +349,5 @@
   el.speaker.addEventListener('input',()=>{el.metaSpeaker.textContent=el.speaker.value.trim()||'—';saveLocal();});
   el.language.addEventListener('change',()=>notify('Recognition language changed. It will apply to the next recording or resume.'));
   window.addEventListener('beforeunload',e=>{if([State.RECORDING,State.PAUSED].includes(app.state)){e.preventDefault();e.returnValue='';}});
-  loadLocal();renderQuotes();updateUI();
+  loadLocal();renderQuotes();renderSuggestions();updateUI();
 })();
