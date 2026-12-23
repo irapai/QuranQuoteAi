@@ -8,4 +8,18 @@ button,input,select,textarea{font:inherit}.hidden{display:none!important}.topbar
 .count{display:inline-grid;place-items:center;min-width:25px;height:25px;margin-left:5px;padding:0 7px;border-radius:99px;background:#48d6a01a;color:var(--green);font:700 12px "DM Sans"}.quote-toolbar{display:flex;align-items:center;justify-content:space-between;padding:0 0 12px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px}.select-all{display:flex;align-items:center;gap:7px}.select-all input,.quote-select{accent-color:var(--green)}.quote-list{display:flex;flex-direction:column;gap:11px;max-height:650px;overflow:auto;padding:13px 2px 2px}.empty-state{text-align:center;padding:34px 12px;color:var(--muted)}.empty-state span{display:block;color:var(--green);font-size:27px}.empty-state strong{display:block;color:var(--text);margin-top:8px}.empty-state p{font-size:12px;max-width:230px;margin:5px auto}.quote-card{padding:13px;background:#0d192a;border:1px solid var(--line);border-radius:12px}.quote-card-top{display:flex;align-items:flex-start;gap:9px}.quote-select{margin-top:5px}.quote-card blockquote{margin:0;flex:1;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.quote-byline{margin:10px 0 0 22px;color:var(--muted);font-size:10px}.quote-actions{display:flex;gap:12px;margin:8px 0 0 22px}.quote-actions button{font-size:11px}.storage-note{margin:13px 0 0;color:#8292a9;font-size:10px}.quran-panel{margin-top:20px}.quran-panel p{margin:0;color:var(--muted);font-size:13px}.coming-soon{color:var(--amber)}.footer{padding:24px 4px 0;text-align:center;color:#8191a8;font-size:10px}
 @media(max-width:900px){.main-grid{grid-template-columns:1fr}.quote-list{max-height:none}.hero-mark{width:82px;height:82px;font-size:42px}}
 @media(max-width:600px){.topbar{height:66px;padding:0 15px}.workspace{padding:20px 13px 35px}.hero{padding:12px 2px 22px}.hero-mark{display:none}.hero h1{font-size:29px}.hero-copy{font-size:13px}.panel{padding:16px;border-radius:15px}.setup-grid{grid-template-columns:1fr}.record-row{align-items:flex-start;flex-direction:column}.record-controls{width:100%}.record-controls .btn{flex:1}.transcript-actions{align-items:stretch}.transcript-actions>.btn{width:100%}.button-group{width:100%}.button-group .btn{flex:1;padding:9px 7px}.transcript-meta{flex-wrap:wrap}textarea{min-height:260px}.desktop-only{display:none}}
- 
+
+/* V3 quote suggestion review */
+.suggestions-panel{margin-top:20px}
+.suggestion-intro{margin:-6px 0 12px;color:var(--muted);font-size:12px}
+.suggestion-list{display:flex;flex-direction:column;gap:10px}
+.suggestion-card{padding:14px;background:#0d192a;border:1px solid #f2c36b55;border-radius:12px}
+.suggestion-label{display:inline-block;margin-bottom:8px;color:var(--amber);font-size:9px;font-weight:800;letter-spacing:1px}
+.suggestion-card blockquote{margin:0;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.suggestion-meta{margin-top:9px;color:var(--muted);font-size:10px}
+.suggestion-reason{margin:7px 0 0;color:#b8c7da;font-size:11px}
+.suggestion-actions{display:flex;gap:13px;align-items:center;flex-wrap:wrap;margin-top:11px}
+.suggestion-actions button{font-size:11px}
+.suggestion-actions .approve{color:var(--green)}
+.suggestion-actions .discard{color:var(--red)}
+@media(min-width:901px){.main-grid{grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr)}}
