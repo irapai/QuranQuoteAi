@@ -59,35 +59,36 @@
         <div class="section-heading"><div><p class="eyebrow">LIVE NOTES</p><h2>Transcript</h2></div><span class="live-chip" id="liveChip">STANDBY</span></div>
         <div class="transcript-meta"><span>Speaker: <strong id="metaSpeaker">—</strong></span><span id="transcriptHint">Editable transcript</span></div>
         <textarea id="transcript" spellcheck="true" placeholder="Your finalized speech will appear here. You can also paste or edit text manually."></textarea>
-        <div class="interim-box"><span class="eyebrow">LIVE SPEECH</span><p id="interim">Waiting for speech…</p></<div class="transcript-actions">
-        <div class="button-group">
-        <button class="btn btn-primary" id="captureBtn">＋ Capture selected text</button>
-        <button class="btn btn-outline" id="scanQuotesBtn">Find quote ideas</button>
-      </div>
+        <div class="interim-box"><span class="eyebrow">LIVE SPEECH</span><p id="interim">Waiting for speech…</p></div>
+        <div class="transcript-actions">
+          <div class="button-group"><button class="btn btn-primary" id="captureBtn">＋ Capture selected text</button></div>
+          <div class="button-group"><button class="btn btn-outline" id="scanQuotesBtn" type="button">✧ Find quote ideas</button></div>
+          <div class="button-group"><button class="btn btn-outline" id="copyTranscriptBtn">Copy</button><button class="btn btn-outline" id="downloadTranscriptBtn">Export TXT</button><button class="btn btn-outline" id="clearTranscriptBtn">Clear</button></div>
         </div>
       </section>
 
-      <aside class="quotes-column">
-        <section class="panel suggestions-panel">
-          <div class="section-heading"><div><p class="eyebrow">AUTOMATIC DETECTION · LOCAL BETA</p><h2>AI suggested quotes <span class="count" id="suggestionCount">0</span></h2></div><span class="coming-soon">REVIEW REQUIRED</span></div>
-          <p class="suggestion-intro">Potentially meaningful sentences are detected from the transcript. Review each suggestion before saving.</p>
-          <div id="suggestionList" class="suggestion-list"><div class="empty-state"><span>✦</span><strong>Listening for meaningful moments</strong><p>Suggestions will appear as complete sentences are transcribed.</p></div></div>
-        </section>
-        <section class="panel quotes-panel">
+
+      <aside class="panel quotes-panel">
         <div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Saved quotes <span class="count" id="quoteCount">0</span></h2></div></div>
         <div class="quote-toolbar"><label class="select-all"><input type="checkbox" id="selectAllQuotes"> Select all</label><button class="text-link" id="shareSelectedBtn" disabled>Share selected</button></div>
         <div id="quoteList" class="quote-list"><div class="empty-state"><span>✦</span><strong>No quotes yet</strong><p>Select a meaningful passage in the transcript and capture it here.</p></div></div>
         <p class="storage-note">Quotes are saved on this device in this browser. They are not synced between devices.</p>
-        </section>
       </aside>
     </section>
+
+      <aside class="panel suggestions-panel">
+        <div class="section-heading"><div><p class="eyebrow">LOCAL QUOTE DETECTOR</p><h2>Quote suggestions <span class="count" id="suggestionCount">0</span></h2></div><span class="coming-soon">BETA · RULE-BASED</span></div>
+        <p class="suggestion-intro">Potentially meaningful statements are suggested from finalized transcript text. Review every suggestion before approving it.</p>
+        <div id="suggestionList" class="suggestion-list"><div class="empty-state"><span>✧</span><strong>No suggestions yet</strong><p>As complete sentences arrive, possible quotes will appear here for your review.</p></div></div>
+        <p class="storage-note">This beta uses on-device text rules, not a generative AI model. It does not verify Quran verses or guarantee quote quality.</p>
+      </aside>
 
     <section class="panel quran-panel">
       <div class="section-heading"><div><p class="eyebrow">REFERENCE CHECK</p><h2>Quran references</h2></div><span class="coming-soon">VERIFICATION LATER</span></div>
       <p>Quran references are optional. This version does not automatically generate or attach verses. Only add a reference after checking it against a trusted Quran source.</p>
     </section>
 
-    <footer class="footer">QuranQuote AI · V3 local quote-detection beta · Speech recognition may be processed by your browser’s recognition provider. Review transcripts before sharing.</footer>
+    <footer class="footer">QuranQuote AI · V3 Quote Suggestions Beta · Speech recognition may be processed by your browser’s recognition provider. Review transcripts before sharing.</footer>
   </main>
   <script src="app.js"></script>
 </body>
